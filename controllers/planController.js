@@ -10,7 +10,19 @@ exports.getPlans = async (req, res, next) => {
     if (filters.isActive !== undefined)
       query.isActive = filters.isActive === "true";
     const plans = await paginate(Plan, query, { page, limit });
-    res.json({ success: true, data: plans });
+    // Add full image URL to each result
+    const baseUrl = `${req.protocol}://${req.get("host")}/uploads/`;
+    const resultsWithImageUrl = plans.results.map((plan) => ({
+      ...plan.toObject(),
+      image: plan.image ? baseUrl + plan.image : null,
+    }));
+    res.json({
+      success: true,
+      data: {
+        ...plans,
+        results: resultsWithImageUrl,
+      },
+    });
   } catch (err) {
     next(err);
   }
